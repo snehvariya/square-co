@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-20">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-black uppercase tracking-tighter">Admin Portal</h2>
+        <p class="text-gray-500 text-xs tracking-widest uppercase mt-2">Restricted Access</p>
+    </div>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="bg-red-100 text-red-800 p-4 mb-6 text-xs font-bold uppercase tracking-wide border border-red-200 text-center">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin.login') }}" class="bg-white p-8 border border-gray-200 shadow-sm space-y-6">
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Admin ID</label>
+            <input type="text" name="username" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Password</label>
+            <input type="password" name="password" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+        </div>
+        
+        <button type="submit" class="w-full bg-black text-white font-bold uppercase tracking-widest py-4 hover:bg-gray-800 transition">
+            Login to Dashboard
+        </button>
+    </form>
+</div>
+{% endblock %}

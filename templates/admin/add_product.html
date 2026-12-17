@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Add Product | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+    <!-- Header & Back Link -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-6 mb-8">
+        <div>
+            <p class="text-red-600 text-xs font-bold uppercase tracking-widest mb-1">SQUARE & CO. • Inventory</p>
+            <h1 class="text-3xl font-black uppercase tracking-tighter">Add New Product</h1>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="text-xs font-black uppercase tracking-widest border border-black px-4 py-2.5 hover:bg-black hover:text-white transition text-center">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Add Product Form -->
+    <div class="border border-gray-200 bg-white p-6 sm:p-8">
+        <form action="{{ url_for('admin.add_product') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+
+            <!-- Product Name -->
+            <div>
+                <label for="name" class="block text-xs font-black uppercase tracking-widest mb-2">Product Name</label>
+                <input type="text" id="name" name="name" required
+                       placeholder="e.g., Purple Monster Graphic Oversized T-Shirt"
+                       class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black">
+            </div>
+
+            <!-- Price & Stock -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label for="price" class="block text-xs font-black uppercase tracking-widest mb-2">Price (₹)</label>
+                    <input type="number" step="0.01" min="1" id="price" name="price" required
+                           placeholder="645"
+                           class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black">
+                </div>
+
+                <div>
+                    <label for="stock" class="block text-xs font-black uppercase tracking-widest mb-2">Stock Quantity</label>
+                    <input type="number" min="0" id="stock" name="stock" required
+                           placeholder="50"
+                           class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black">
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="description" class="block text-xs font-black uppercase tracking-widest mb-2">Product Description</label>
+                <textarea id="description" name="description" rows="4" required
+                          placeholder="240 GSM heavyweight 100% cotton, oversized drop-shoulder fit, DTF print & embroidery details..."
+                          class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black"></textarea>
+            </div>
+
+            <!-- Product Images (Multiple Upload Supported) -->
+            <div>
+                <label for="images" class="block text-xs font-black uppercase tracking-widest mb-2">Product Images</label>
+                <input type="file" id="images" name="images" accept="image/*" multiple
+                       onchange="previewSelectedImages(this)"
+                       class="w-full border border-gray-300 px-4 py-3 text-xs font-bold bg-gray-50 focus:outline-none focus:border-black cursor-pointer">
+                <p class="text-[11px] text-gray-500 mt-1.5">Aap ek ya ek se zyada product photos select kar sakte hain (`static/uploads/` mein save hongi).</p>
+
+                <!-- Selected Image Previews -->
+                <div id="imagePreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-4"></div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                <button type="submit" class="flex-1 bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition cursor-pointer">
+                    Save & Publish Product
+                </button>
+                <a href="{{ url_for('admin.dashboard') }}" class="border border-gray-300 text-black py-4 px-6 text-xs font-black uppercase tracking-widest hover:border-black transition text-center">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+function previewSelectedImages(input) {
+    const grid = document.getElementById('imagePreviewGrid');
+    grid.innerHTML = '';
+
+    if (!input.files || input.files.length === 0) return;
+
+    Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const box = document.createElement('div');
+            box.className = 'border border-gray-200 aspect-square overflow-hidden bg-gray-50';
+            box.innerHTML = `<img src="${e.target.result}" alt="Preview" class="w-full h-full object-cover">`;
+            grid.appendChild(box);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+{% endblock %}

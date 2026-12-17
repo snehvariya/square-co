@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Register | SQUARE{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-20">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-black uppercase tracking-tighter">Create Account</h2>
+        <p class="text-gray-500 text-xs tracking-widest uppercase mt-2">Join the SQUARE club</p>
+    </div>
+    
+    <!-- Flash Messages (Errors/Success) -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="bg-black text-white p-4 mb-6 text-xs font-bold uppercase tracking-wide text-center">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}" class="bg-white p-8 border border-gray-200 shadow-sm space-y-6">
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Email Address</label>
+            <input type="email" name="email" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Password</label>
+            <input type="password" name="password" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+        </div>
+        
+        <button type="submit" class="w-full bg-black text-white font-bold uppercase tracking-widest py-4 hover:bg-gray-800 transition">
+            Register
+        </button>
+    </form>
+    
+    <div class="text-center mt-8">
+        <p class="text-xs text-gray-500 uppercase tracking-widest">
+            Already have an account? <br><br>
+            <a href="{{ url_for('auth.login') }}" class="text-black font-bold border-b border-black pb-1 hover:text-gray-600 transition">Sign In here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

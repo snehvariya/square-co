@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block title %}Checkout | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-16">
+    <div class="border-b border-gray-200 pb-6 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <p id="stepLabel" class="text-red-600 text-xs font-bold uppercase tracking-widest mb-2">Step 1 of 2 — Shipping Details</p>
+            <h1 class="text-4xl font-black uppercase tracking-tighter">Checkout</h1>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Main Checkout Form -->
+        <form id="checkoutForm" action="{{ url_for('checkout') }}" method="POST" onsubmit="return handleFinalSubmit()">
+            
+            <!-- STEP 1: SHIPPING DETAILS -->
+            <div id="step1" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Full Name</label>
+                    <input type="text" id="fullName" name="full_name" required class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest mb-2">Delivery Address (with Pincode)</label>
+                    <textarea id="address" name="address" rows="4" required class="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-black"></textarea>
+                </div>
+
+                <button type="button" onclick="goToPaymentStep()" class="w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition">
+                    Place Order
+                </button>
+            </div>
+
+            <!-- STEP 2: PAYMENT OPTIONS (Hidden Initially) -->
+            <div id="step2" class="hidden space-y-6">
+                
+                <!-- Entered Details Preview -->
+                <div class="bg-gray-50 border border-gray-200 p-4 flex justify-between items-start gap-4">
+                    <div class="text-xs space-y-1">
+                        <p class="font-black uppercase tracking-wider text-black" id="previewName"></p>
+                        <p class="text-gray-600" id="previewPhone"></p>
+                        <p class="text-gray-500" id="previewAddress"></p>
+                    </div>
+                    <button type="button" onclick="goBackToDetails()" class="text-[11px] font-bold uppercase tracking-widest text-red-600 hover:underline whitespace-nowrap">
+                        Edit
+                    </button>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-widest mb-4">Select Payment Method</label>
+                    
+                    <div class="space-y-3">
+                        <!-- 1. Cash on Delivery -->
+                        <label class="flex items-start gap-3 p-4 border border-gray-300 cursor-pointer hover:border-black transition">
+                            <input type="radio" name="payment_method" value="COD" checked onchange="togglePaymentUI(this.value)" class="mt-1 accent-black">
+                            <div>
+                                <p class="text-xs font-black uppercase tracking-wider">Cash on Delivery (COD)</p>
+                                <p class="text-[11px] text-gray-500">Pay with cash or UPI at the time of delivery.</p>
+                            </div>
+                        </label>
+
+                        <!-- 2. Direct UPI QR -->
+                        <label class="flex items-start gap-3 p-4 border border-gray-300 cursor-pointer hover:border-black transition">
+                            <input type="radio" name="payment_method" value="UPI QR" onchange="togglePaymentUI(this.value)" class="mt-1 accent-black">
+                            <div class="w-full">
+                                <p class="text-xs font-black uppercase tracking-wider">Direct UPI / QR Code (Zero Fee)</p>
+                                <p class="text-[11px] text-gray-500">Pay via GPay, PhonePe, or Paytm and enter UTR number.</p>
+                                
+                                <!-- UPI Details Box -->
+                                <div id="upiBox" class="hidden mt-4 p-4 bg-gray-50 border border-gray-200 space-y-3">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-black">
+                                        UPI ID: <span class="text-red-600 select-all">8320124739@upi</span>
+                                    </p>
+                                    <p class="text-[11px] text-gray-500">Pay <strong>₹{{ total }}</strong> on the above UPI ID and enter your 12-digit UTR / Transaction ID below:</p>
+                                    <input type="text" name="transaction_id" id="utrInput" disabled placeholder="Enter 12-digit UTR / Transaction ID" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- 3. Online Payment (Cards / NetBanking / Wallets) -->
+                        <div class="border border-gray-300 hover:border-black transition p-4">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="radio" name="payment_method" value="Online Payment" onchange="togglePaymentUI(this.value)" class="mt-1 accent-black">
+                                <div>
+                                    <p class="text-xs font-black uppercase tracking-wider">Online Payment (Cards / NetBanking / Wallets)</p>
+                                    <p class="text-[11px] text-gray-500">Instant confirmation via secure online checkout.</p>
+                                </div>
+                            </label>
+
+                            <!-- Online Payment Details Box (Hidden by default) -->
+                            <div id="onlineBox" class="hidden mt-4 pt-4 border-t border-gray-200 space-y-4">
+                                
+                                <!-- Sub-Method Tabs -->
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" onclick="switchOnlineTab('card')" id="tab-card" class="online-tab bg-black text-white py-2 text-[10px] font-black uppercase tracking-wider border border-black">
+                                        <i class="fas fa-credit-card mr-1"></i> Card
+                                    </button>
+                                    <button type="button" onclick="switchOnlineTab('netbanking')" id="tab-netbanking" class="online-tab bg-white text-black py-2 text-[10px] font-black uppercase tracking-wider border border-gray-300 hover:border-black">
+                                        <i class="fas fa-university mr-1"></i> NetBanking
+                                    </button>
+                                    <button type="button" onclick="switchOnlineTab('wallet')" id="tab-wallet" class="online-tab bg-white text-black py-2 text-[10px] font-black uppercase tracking-wider border border-gray-300 hover:border-black">
+                                        <i class="fas fa-wallet mr-1"></i> Wallet
+                                    </button>
+                                </div>
+
+                                <!-- A. Card Form -->
+                                <div id="panel-card" class="space-y-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">Cardholder Name</label>
+                                        <input type="text" id="cardName" placeholder="Name on Card" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">Card Number</label>
+                                        <input type="text" id="cardNumber" maxlength="19" placeholder="XXXX XXXX XXXX XXXX" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">Expiry (MM/YY)</label>
+                                            <input type="text" id="cardExpiry" maxlength="5" placeholder="12/28" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">CVV</label>
+                                            <input type="password" id="cardCvv" maxlength="4" placeholder="•••" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- B. NetBanking Form -->
+                                <div id="panel-netbanking" class="hidden space-y-3">
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">Select Your Bank</label>
+                                    <select id="bankSelect" class="w-full border border-gray-300 px-3 py-2 text-xs font-bold">
+                                        <option value="">-- Choose Bank --</option>
+                                        <option value="SBI">State Bank of India (SBI)</option>
+                                        <option value="HDFC">HDFC Bank</option>
+                                        <option value="ICICI">ICICI Bank</option>
+                                        <option value="AXIS">Axis Bank</option>
+                                        <option value="KOTAK">Kotak Mahindra Bank</option>
+                                        <option value="BOB">Bank of Baroda</option>
+                                    </select>
+                                </div>
+
+                                <!-- C. Wallet Form -->
+                                <div id="panel-wallet" class="hidden space-y-3">
+                                    <label class="block text-[10px] font-bold uppercase tracking-widest mb-1">Select Wallet</label>
+                                    <select id="walletSelect" class="w-full border border-gray-300 px-3 py-2 text-xs font-bold">
+                                        <option value="">-- Choose Wallet --</option>
+                                        <option value="Paytm Wallet">Paytm Wallet</option>
+                                        <option value="PhonePe Wallet">PhonePe Wallet</option>
+                                        <option value="Amazon Pay">Amazon Pay</option>
+                                        <option value="Mobikwik">Mobikwik</option>
+                                    </select>
+                                    <input type="tel" id="walletPhone" placeholder="Enter Wallet Mobile Number" class="w-full border border-gray-300 px-3 py-2 text-xs">
+                                </div>
+
+                                <!-- Hidden Transaction ID for Online Payment -->
+                                <input type="hidden" name="transaction_id" id="onlineTxnInput" disabled>
+
+                                <!-- Payment Confirmation Checkbox -->
+                                <label class="flex items-start gap-2 pt-2 border-t border-gray-200 cursor-pointer">
+                                    <input type="checkbox" id="confirmOnlinePay" class="mt-0.5 accent-black">
+                                    <span class="text-[11px] font-bold text-gray-800">
+                                        I confirm the online payment of <span class="text-black font-black">₹{{ total }}</span> for this order.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 4. Order on WhatsApp -->
+                        <label class="flex items-start gap-3 p-4 border border-green-600/40 bg-green-50/40 cursor-pointer hover:border-green-700 transition">
+                            <input type="radio" name="payment_method" value="WhatsApp" onchange="togglePaymentUI(this.value)" class="mt-1 accent-green-600">
+                            <div>
+                                <p class="text-xs font-black uppercase tracking-wider text-green-800">
+                                    <i class="fab fa-whatsapp mr-1 text-sm"></i> Order on WhatsApp
+                                </p>
+                                <p class="text-[11px] text-gray-600">Send your order directly to our WhatsApp (+91 83201 24739) for quick support & payment.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Final Confirm Button -->
+                <button type="submit" id="submitBtn" class="w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition">
+                    Confirm Order (Cash on Delivery)
+                </button>
+            </div>
+
+        </form>
+
+        <!-- Order Summary -->
+        <div class="bg-gray-50 border border-gray-200 p-6 h-fit">
+            <h2 class="text-sm font-black uppercase tracking-widest border-b border-gray-200 pb-3 mb-5">Your Items</h2>
+            <div class="space-y-4 mb-6">
+                {% for item in items %}
+                <div class="flex justify-between text-sm">
+                    <span>{{ item.product.name }} ({{ item.size }}) × {{ item.quantity }}</span>
+                    <span class="font-bold">₹{{ item.product.price * item.quantity }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="border-t border-gray-200 pt-4 space-y-2 text-xs uppercase tracking-wider text-gray-500">
+                <div class="flex justify-between">
+                    <span>Subtotal</span>
+                    <span class="font-bold text-black">₹{{ subtotal }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Shipping</span>
+                    <span class="font-bold text-green-600">{% if shipping == 0 %}Free{% else %}₹{{ shipping }}{% endif %}</span>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 mt-4 pt-4 flex justify-between font-black text-base">
+                <span class="uppercase">Total Payable</span>
+                <span>₹{{ total }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let activeOnlineTab = 'card';
+
+function goToPaymentStep() {
+    const nameInput = document.getElementById('fullName');
+    const phoneInput = document.getElementById('phone');
+    const addressInput = document.getElementById('address');
+
+    if (!nameInput.reportValidity() || !phoneInput.reportValidity() || !addressInput.reportValidity()) {
+        return;
+    }
+
+    document.getElementById('previewName').innerText = nameInput.value;
+    document.getElementById('previewPhone').innerText = phoneInput.value;
+    document.getElementById('previewAddress').innerText = addressInput.value;
+
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('stepLabel').innerText = 'Step 2 of 2 — Payment Method';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBackToDetails() {
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('stepLabel').innerText = 'Step 1 of 2 — Shipping Details';
+}
+
+function switchOnlineTab(tab) {
+    activeOnlineTab = tab;
+    const tabs = ['card', 'netbanking', 'wallet'];
+
+    tabs.forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === tab) {
+            btn.className = 'online-tab bg-black text-white py-2 text-[10px] font-black uppercase tracking-wider border border-black';
+            panel.classList.remove('hidden');
+        } else {
+            btn.className = 'online-tab bg-white text-black py-2 text-[10px] font-black uppercase tracking-wider border border-gray-300 hover:border-black';
+            panel.classList.add('hidden');
+        }
+    });
+}
+
+function togglePaymentUI(method) {
+    const upiBox = document.getElementById('upiBox');
+    const utrInput = document.getElementById('utrInput');
+    const onlineBox = document.getElementById('onlineBox');
+    const onlineTxnInput = document.getElementById('onlineTxnInput');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Reset all boxes
+    upiBox.classList.add('hidden');
+    utrInput.required = false;
+    utrInput.disabled = true;
+
+    onlineBox.classList.add('hidden');
+    onlineTxnInput.disabled = true;
+
+    if (method === 'UPI QR') {
+        upiBox.classList.remove('hidden');
+        utrInput.disabled = false;
+        utrInput.required = true;
+        submitBtn.innerText = 'Confirm UPI Payment & Place Order';
+        submitBtn.className = 'w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition';
+    } else if (method === 'Online Payment') {
+        onlineBox.classList.remove('hidden');
+        onlineTxnInput.disabled = false;
+        submitBtn.innerText = 'Pay ₹{{ total }} & Confirm Order';
+        submitBtn.className = 'w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition';
+    } else if (method === 'WhatsApp') {
+        submitBtn.innerText = 'Send Order on WhatsApp';
+        submitBtn.className = 'w-full bg-green-600 text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-green-700 transition';
+    } else {
+        submitBtn.innerText = 'Confirm Order (Cash on Delivery)';
+        submitBtn.className = 'w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition';
+    }
+}
+
+function handleFinalSubmit() {
+    const selectedMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+    if (selectedMethod === 'Online Payment') {
+        if (activeOnlineTab === 'card') {
+            const name = document.getElementById('cardName').value.trim();
+            const num = document.getElementById('cardNumber').value.trim();
+            const exp = document.getElementById('cardExpiry').value.trim();
+            const cvv = document.getElementById('cardCvv').value.trim();
+            if (!name || !num || !exp || !cvv) {
+                alert('Please fill all Card details.');
+                return false;
+            }
+            document.getElementById('onlineTxnInput').value = 'CARD-' + Math.floor(100000 + Math.random() * 900000);
+        } else if (activeOnlineTab === 'netbanking') {
+            const bank = document.getElementById('bankSelect').value;
+            if (!bank) {
+                alert('Please select your Bank.');
+                return false;
+            }
+            document.getElementById('onlineTxnInput').value = 'NB-' + bank + '-' + Math.floor(100000 + Math.random() * 900000);
+        } else if (activeOnlineTab === 'wallet') {
+            const wallet = document.getElementById('walletSelect').value;
+            const wPhone = document.getElementById('walletPhone').value.trim();
+            if (!wallet || !wPhone) {
+                alert('Please select Wallet and enter mobile number.');
+                return false;
+            }
+            document.getElementById('onlineTxnInput').value = 'WALLET-' + Math.floor(100000 + Math.random() * 900000);
+        }
+
+        if (!document.getElementById('confirmOnlinePay').checked) {
+            alert('Please tick the Payment Confirmation checkbox.');
+            return false;
+        }
+    }
+    return true;
+}
+</script>
+{% endblock %}

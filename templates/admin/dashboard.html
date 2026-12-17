@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+
+    <!-- Header -->
+    <div class="border-b border-gray-200 pb-6 mb-8">
+        <p class="text-red-600 text-xs font-bold uppercase tracking-widest mb-1">SQUARE & CO. Control Panel</p>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tighter">Admin Dashboard</h1>
+    </div>
+
+    <!-- 2 Main Action Options: Add Product & Orders -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        
+        <!-- Option 1: Add Product -->
+        <a href="{{ url_for('admin.add_product') }}" class="group border-2 border-black bg-black text-white p-8 flex justify-between items-center hover:bg-gray-900 transition">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-2">Inventory</p>
+                <h2 class="text-2xl font-black uppercase tracking-tight">+ Add Product</h2>
+                <p class="text-xs text-gray-300 mt-2">Naya product, price, stock aur photos upload karein.</p>
+            </div>
+            <div class="text-right">
+                <span class="text-3xl font-black">{{ products|length }}</span>
+                <p class="text-[10px] uppercase tracking-widest text-gray-400">Products</p>
+            </div>
+        </a>
+
+        <!-- Option 2: Manage Orders -->
+        <a href="{{ url_for('admin.orders') }}" class="group border-2 border-black bg-white text-black p-8 flex justify-between items-center hover:bg-gray-50 transition">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-red-600 mb-2">Fulfillment</p>
+                <h2 class="text-2xl font-black uppercase tracking-tight">Orders</h2>
+                <p class="text-xs text-gray-600 mt-2">Customer orders dekhein, accept karein aur packing ke liye aage badhayein.</p>
+            </div>
+            <div class="text-right">
+                <span class="text-3xl font-black text-red-600">{{ total_orders }}</span>
+                <p class="text-[10px] uppercase tracking-widest text-gray-500">Total Orders</p>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Existing Products List -->
+    <div class="mb-4 flex justify-between items-center">
+        <h3 class="text-sm font-black uppercase tracking-widest">All Products</h3>
+    </div>
+
+    <div class="border border-gray-200 overflow-x-auto bg-white">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-gray-200 bg-gray-50 text-[11px] font-black uppercase tracking-widest text-gray-500">
+                    <th class="py-4 px-6">ID</th>
+                    <th class="py-4 px-6">Product</th>
+                    <th class="py-4 px-6">Price</th>
+                    <th class="py-4 px-6">Stock</th>
+                    <th class="py-4 px-6 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 text-sm">
+                {% for product in products %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="py-4 px-6 text-gray-500 font-bold">#{{ product.id }}</td>
+                    <td class="py-4 px-6 font-black uppercase tracking-wide">{{ product.name }}</td>
+                    <td class="py-4 px-6 font-bold">₹{{ product.price }}</td>
+                    <td class="py-4 px-6 text-gray-600">{{ product.stock }} Units</td>
+                    <td class="py-4 px-6 text-right space-x-4 text-xs font-black uppercase tracking-wider">
+                        <a href="{{ url_for('admin.edit_product', id=product.id) }}" class="text-blue-600 hover:underline">Edit</a>
+                        <a href="{{ url_for('admin.delete_product', id=product.id) }}" onclick="return confirm('Delete this product?')" class="text-red-600 hover:underline">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="py-10 text-center text-xs font-bold uppercase tracking-widest text-gray-400">
+                        No products added yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

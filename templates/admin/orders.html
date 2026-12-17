@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Orders | SQUARE & CO. Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-12">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-6 mb-8">
+        <div>
+            <p class="text-red-600 text-xs font-bold uppercase tracking-widest mb-1">SQUARE & CO. • Order Fulfillment</p>
+            <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tighter">Customer Orders</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{{ url_for('admin.add_product') }}" class="text-xs font-black uppercase tracking-widest border border-black px-4 py-2.5 hover:bg-black hover:text-white transition">
+                + Add Product
+            </a>
+            <a href="{{ url_for('admin.dashboard') }}" class="text-xs font-black uppercase tracking-widest bg-black text-white px-4 py-2.5 hover:bg-gray-800 transition">
+                ← Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Tabs & Search Bar -->
+    <div class="border border-gray-200 bg-gray-50 p-4 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+            <!-- Status Filter Buttons -->
+            <div class="flex flex-wrap gap-2">
+                {% set statuses = ['All', 'Pending Verification', 'Packing', 'Shipped', 'Delivered', 'Cancelled'] %}
+                {% for st in statuses %}
+                <a href="{{ url_for('admin.orders', status=st, q=search_query or '') }}"
+                   class="px-3.5 py-2 text-[11px] font-black uppercase tracking-widest border transition
+                   {% if (status_filter or 'All') == st %}bg-black text-white border-black{% else %}bg-white text-black border-gray-300 hover:border-black{% endif %}">
+                    {{ st }}
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Search Input -->
+            <form action="{{ url_for('admin.orders') }}" method="GET" class="flex items-center gap-2 w-full lg:w-auto">
+                <input type="hidden" name="status" value="{{ status_filter or 'All' }}">
+                <input type="text" name="q" value="{{ search_query or '' }}"
+                       placeholder="Search #SQ-0001, Name, Phone, UTR..."
+                       class="w-full lg:w-72 border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-black">
+                <button type="submit" class="bg-black text-white px-4 py-2 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition cursor-pointer">
+                    Search
+                </button>
+                {% if search_query or (status_filter and status_filter != 'All') %}
+                <a href="{{ url_for('admin.orders') }}" class="border border-gray-300 bg-white text-black px-3 py-2 text-xs font-black uppercase tracking-widest hover:border-black transition">
+                    Reset
+                </a>
+                {% endif %}
+            </form>
+
+        </div>
+    </div>
+
+    {% if orders %}
+    <div class="space-y-6">
+        {% for order in orders %}
+        <div class="border border-gray-200 bg-white p-6">
+
+            <!-- Top Row: Order ID, Date, Status Badge & Invoice -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4 mb-5">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-lg font-black uppercase tracking-tight">Order #SQ-{{ "%04d"|format(order.id) }}</h2>
+                        <span class="px-3 py-1 text-[10px] font-black uppercase tracking-widest border
+                            {% if order.status == 'Pending Verification' %}bg-yellow-50 text-yellow-800 border-yellow-300
+                            {% elif order.status == 'Packing' %}bg-blue-50 text-blue-800 border-blue-300
+                            {% elif order.status == 'Shipped' %}bg-purple-50 text-purple-800 border-purple-300
+                            {% elif order.status == 'Delivered' %}bg-green-50 text-green-800 border-green-300
+                            {% elif order.status == 'Cancelled' %}bg-red-50 text-red-700 border-red-300
+                            {% else %}bg-gray-100 text-black border-gray-300{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">
+                        {% if order.created_at %}{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+                    </p>
+                </div>
+
+                <div class="text-left sm:text-right">
+                    <a href="{{ url_for('order_invoice', order_id=order.id) }}" class="inline-block mb-1 text-[11px] font-black uppercase tracking-widest underline text-black hover:text-red-600">
+                        Invoice / Receipt
+                    </a>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Order Total</p>
+                    <p class="text-xl font-black text-black">₹{{ order.total_amount }}</p>
+                </div>
+            </div>
+
+            <!-- Middle Grid: Customer & Payment Details + Items -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+
+                <!-- Customer & Shipping -->
+                <div class="bg-gray-50 border border-gray-200 p-4 text-xs space-y-1.5">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Customer & Delivery</p>
+                    <p class="font-black uppercase text-black text-sm">{{ order.full_name }}</p>
+                    <p class="text-gray-700 font-semibold"><i class="fas fa-phone-alt mr-1.5 text-gray-500"></i>{{ order.phone }}</p>
+                    <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ order.address }}</p>
+                </div>
+
+                <!-- Payment Info -->
+                <div class="bg-gray-50 border border-gray-200 p-4 text-xs space-y-1.5">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Payment Details</p>
+                    <p class="font-black uppercase text-black">Method: {{ order.payment_method or 'COD' }}</p>
+                    {% if order.transaction_id %}
+                    <p class="text-gray-700 break-all">
+                        <span class="font-bold">Txn / UTR ID:</span>
+                        <span class="font-mono bg-white border border-gray-200 px-2 py-0.5 select-all">{{ order.transaction_id }}</span>
+                    </p>
+                    {% else %}
+                    <p class="text-gray-500">Txn / UTR ID: Not Applicable</p>
+                    {% endif %}
+                </div>
+
+                <!-- Items -->
+                <div class="bg-gray-50 border border-gray-200 p-4 text-xs">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Ordered Items</p>
+                    <div class="space-y-2">
+                        {% for item in order.items %}
+                        <div class="flex justify-between items-start gap-2 border-b border-gray-200/70 pb-2 last:border-b-0 last:pb-0">
+                            <div>
+                                <p class="font-bold text-black uppercase">
+                                    {{ item.product.name if item.product else 'Product #' ~ item.product_id }}
+                                </p>
+                                <p class="text-[11px] text-gray-500">Size: <strong class="text-black">{{ item.size }}</strong> × {{ item.quantity }}</p>
+                            </div>
+                            <span class="font-bold text-black">₹{{ item.price * item.quantity }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Actions: Accept & Move to Packing + Status Selector -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-gray-100 pt-4">
+
+                <!-- Quick Accept -> Packing Button -->
+                <div>
+                    {% if order.status in ['Pending Verification', 'Confirmed', 'WhatsApp Order'] %}
+                    <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="POST" class="inline">
+                        <input type="hidden" name="status" value="Packing">
+                        <button type="submit" class="bg-black text-white px-5 py-2.5 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition cursor-pointer">
+                            ✓ Accept & Move to Packing
+                        </button>
+                    </form>
+                    {% elif order.status == 'Packing' %}
+                    <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="POST" class="inline">
+                        <input type="hidden" name="status" value="Shipped">
+                        <button type="submit" class="bg-purple-700 text-white px-5 py-2.5 text-xs font-black uppercase tracking-widest hover:bg-purple-800 transition cursor-pointer">
+                            → Mark as Shipped
+                        </button>
+                    </form>
+                    {% elif order.status == 'Shipped' %}
+                    <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="POST" class="inline">
+                        <input type="hidden" name="status" value="Delivered">
+                        <button type="submit" class="bg-green-700 text-white px-5 py-2.5 text-xs font-black uppercase tracking-widest hover:bg-green-800 transition cursor-pointer">
+                            ✓ Mark as Delivered
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Manual Status Update Form -->
+                <form action="{{ url_for('admin.update_order_status', order_id=order.id) }}" method="POST" class="flex items-center gap-2">
+                    <label for="status-{{ order.id }}" class="text-[10px] font-black uppercase tracking-widest text-gray-500">Status:</label>
+                    <select id="status-{{ order.id }}" name="status" class="border border-gray-300 px-3 py-2 text-xs font-bold uppercase focus:outline-none focus:border-black bg-white">
+                        {% for st in ['Pending Verification', 'Confirmed', 'Packing', 'Shipped', 'Delivered', 'Cancelled'] %}
+                        <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="border border-black px-4 py-2 text-xs font-black uppercase tracking-widest hover:bg-black hover:text-white transition cursor-pointer">
+                        Update
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="border border-gray-200 bg-white p-12 text-center">
+        <p class="text-xs font-black uppercase tracking-widest text-gray-400">Is filter ya search ke liye koi order nahi mila.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}SQUARE & CO. | Heavyweight Streetwear{% endblock %}
+
+{% block content %}
+
+<style>
+    @keyframes liquidFloat1 {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        33% { transform: translate(60px, -40px) scale(1.15); }
+        66% { transform: translate(-40px, 35px) scale(0.95); }
+    }
+    @keyframes liquidFloat2 {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        33% { transform: translate(-70px, 50px) scale(1.1); }
+        66% { transform: translate(50px, -30px) scale(0.9); }
+    }
+    @keyframes liquidFloat3 {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50% { transform: translate(40px, 40px) scale(1.2); }
+    }
+    .blob-1 { animation: liquidFloat1 12s ease-in-out infinite; }
+    .blob-2 { animation: liquidFloat2 15s ease-in-out infinite; }
+    .blob-3 { animation: liquidFloat3 18s ease-in-out infinite; }
+</style>
+
+<!-- 1. LIQUID GLASS HERO SECTION -->
+<section class="relative bg-zinc-950 text-white overflow-hidden py-24 sm:py-32 lg:py-40 px-4">
+    
+    <!-- Flowing Liquid Background Blobs -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="blob-1 absolute -top-24 -left-16 w-96 h-96 bg-red-600/30 rounded-full blur-[110px]"></div>
+        <div class="blob-2 absolute top-1/3 -right-20 w-[28rem] h-[28rem] bg-white/15 rounded-full blur-[120px]"></div>
+        <div class="blob-3 absolute -bottom-32 left-1/3 w-96 h-96 bg-zinc-400/20 rounded-full blur-[110px]"></div>
+    </div>
+
+    <!-- Frosted Liquid Glass Panel -->
+    <div class="relative max-w-5xl mx-auto rounded-3xl bg-white/[0.04] backdrop-blur-2xl border border-white/15 shadow-[0_8px_40px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.25)] px-6 py-16 sm:py-24 flex flex-col items-center text-center">
+        
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-[10px] sm:text-xs font-bold tracking-[0.3em] text-red-500 uppercase mb-6">
+            Season 01 — Now Live
+        </span>
+        
+        <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-none mb-6 drop-shadow-lg">
+            SQUARE & CO<span class="text-red-600">.</span>
+        </h1>
+        
+        <p class="text-gray-300 text-xs sm:text-sm max-w-xl uppercase tracking-widest leading-relaxed mb-10">
+            Engineered with 240 GSM combed cotton. Drop-shoulder oversized silhouettes crafted for everyday street culture.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4">
+            <a href="{{ url_for('shop') }}" class="bg-white/90 text-black backdrop-blur-md px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest hover:bg-white hover:scale-105 transition duration-300 shadow-[0_0_25px_rgba(255,255,255,0.25)]">
+                Shop The Drop
+            </a>
+            <a href="#new-drops" class="bg-white/10 backdrop-blur-md border border-white/25 text-white px-10 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white/20 hover:border-white/50 transition duration-300">
+                Explore Collection
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 2. BRAND SPECS STRIP -->
+<section class="border-b border-gray-200 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+        <div>
+            <h3 class="font-black text-sm uppercase tracking-widest mb-1">240 GSM Heavyweight</h3>
+            <p class="text-gray-500 text-xs uppercase tracking-wider">100% Super Combed Cotton</p>
+        </div>
+        <div class="md:border-x border-gray-200">
+            <h3 class="font-black text-sm uppercase tracking-widest mb-1">Oversized Boxy Fit</h3>
+            <p class="text-gray-500 text-xs uppercase tracking-wider">Drop-Shoulder Street Silhouette</p>
+        </div>
+        <div>
+            <h3 class="font-black text-sm uppercase tracking-widest mb-1">Premium Prints</h3>
+            <p class="text-gray-500 text-xs uppercase tracking-wider">High-Density DTF & Embroidery</p>
+        </div>
+    </div>
+</section>
+
+<!-- 3. NEW DROPS SECTION -->
+<section id="new-drops" class="max-w-7xl mx-auto px-4 py-20">
+    <div class="flex justify-between items-end mb-12">
+        <div>
+            <p class="text-red-600 text-xs font-bold uppercase tracking-widest mb-2">Fresh Arrivals</p>
+            <h2 class="text-3xl sm:text-4xl font-black uppercase tracking-tighter">New Drops</h2>
+        </div>
+        <a href="{{ url_for('shop') }}" class="text-xs font-bold uppercase tracking-widest border-b-2 border-black pb-1 hover:text-gray-600 transition">
+            View All
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+        {% for product in products %}
+        <div class="group cursor-pointer">
+            <a href="{{ url_for('product_detail', id=product.id) }}" class="block bg-gray-100 aspect-[3/4] mb-4 overflow-hidden relative">
+                {% set first_image = product.image_url.split(',')[0] if product.image_url else 'default.jpg' %}
+                <img src="{{ url_for('static', filename='uploads/' + first_image) }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                
+                <div class="absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition duration-300">
+                    <button class="w-full bg-black text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 transition">
+                        Quick View
+                    </button>
+                </div>
+            </a>
+            
+            <div class="flex justify-between items-start mt-4">
+                <div class="pr-4">
+                    <a href="{{ url_for('product_detail', id=product.id) }}" class="hover:underline">
+                        <h3 class="font-bold text-black uppercase tracking-wide text-sm mb-1">{{ product.name }}</h3>
+                    </a>
+                    <p class="text-gray-500 text-xs">{{ product.description[:35] }}...</p>
+                </div>
+                <span class="font-medium text-black text-sm whitespace-nowrap">₹{{ product.price }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center py-16 bg-gray-50 border border-gray-100">
+            <p class="text-gray-500 uppercase tracking-widest text-xs">No drops added yet. Add products from Admin Panel.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 4. BRAND MANIFESTO BANNER -->
+<section class="bg-zinc-950 text-white py-24 mt-8">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+        <h2 class="text-2xl sm:text-4xl font-black uppercase tracking-tight mb-6">
+            "Not just a t-shirt. It's a uniform."
+        </h2>
+        <p class="text-gray-400 text-xs sm:text-sm tracking-widest uppercase leading-loose mb-10">
+            SQUARE & CO. is crafted for those who refuse to blend in. Every stitch, weight, and print is tested for durability and unmatched street presence.
+        </p>
+        <a href="{{ url_for('shop') }}" class="inline-block border border-white text-white px-8 py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition">
+            Explore Full Catalog
+        </a>
+    </div>
+</section>
+
+{% endblock %}

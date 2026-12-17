@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Invoice #SQ-{{ "%04d"|format(order.id) }} | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<style>
+@media print {
+    nav, footer, .no-print, .bg-black.text-white.text-\[10px\] {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+    .invoice-card {
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        padding: 16px !important;
+    }
+}
+</style>
+
+<div class="max-w-4xl mx-auto px-4 py-12">
+
+    <!-- Top Action Bar -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-4 mb-8">
+        <a href="javascript:history.back()" class="text-xs font-black uppercase tracking-widest text-gray-600 hover:text-black transition">
+            ← Back
+        </a>
+        <button type="button" onclick="window.print()" class="bg-black text-white px-5 py-2.5 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition cursor-pointer">
+            <i class="fas fa-print mr-2"></i>Print / Save PDF
+        </button>
+    </div>
+
+    <!-- Printable Invoice Sheet -->
+    <div class="invoice-card border border-gray-300 bg-white p-6 sm:p-10 space-y-8">
+
+        <!-- Brand & Order Meta -->
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-gray-200 pb-6">
+            <div>
+                <p class="text-2xl font-black tracking-tighter">SQUARE<span class="text-red-600">.</span></p>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-gray-500 mt-1">SQUARE & CO. • 240 GSM Streetwear</p>
+            </div>
+            <div class="sm:text-right">
+                <p class="text-[10px] font-black uppercase tracking-widest text-gray-400">Order Invoice</p>
+                <h1 class="text-2xl font-black uppercase tracking-tight">#SQ-{{ "%04d"|format(order.id) }}</h1>
+                <p class="text-xs text-gray-500 mt-1">
+                    {% if order.created_at %}{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+                </p>
+                <p class="text-[11px] font-black uppercase tracking-widest text-black mt-1">Status: {{ order.status }}</p>
+            </div>
+        </div>
+
+        <!-- Customer & Payment Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+            <div class="border border-gray-200 bg-gray-50 p-4 space-y-1">
+                <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Billed & Shipped To</p>
+                <p class="font-black uppercase text-black text-sm">{{ order.full_name }}</p>
+                <p class="text-gray-700 font-semibold">{{ order.phone }}</p>
+                <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ order.address }}</p>
+            </div>
+
+            <div class="border border-gray-200 bg-gray-50 p-4 space-y-1.5">
+                <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Payment Summary</p>
+                <p class="font-bold text-black">Payment Method: <span class="uppercase">{{ order.payment_method or 'COD' }}</span></p>
+                {% if order.transaction_id %}
+                <p class="text-gray-700 break-all">
+                    <span class="font-bold">Transaction / UTR ID:</span>
+                    <span class="font-mono">{{ order.transaction_id }}</span>
+                </p>
+                {% else %}
+                <p class="text-gray-500">Transaction / UTR ID: N/A</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Line Items Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="border-b-2 border-black uppercase tracking-widest text-[10px] bg-gray-50">
+                        <th class="py-3 px-3">Item</th>
+                        <th class="py-3 px-3">Size</th>
+                        <th class="py-3 px-3 text-right">Qty</th>
+                        <th class="py-3 px-3 text-right">Unit Price</th>
+                        <th class="py-3 px-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 font-semibold">
+                    {% for item in order.items %}
+                    <tr>
+                        <td class="py-3.5 px-3 font-black uppercase text-black">
+                            {{ item.product.name if item.product else 'Product #' ~ item.product_id }}
+                        </td>
+                        <td class="py-3.5 px-3 uppercase">{{ item.size }}</td>
+                        <td class="py-3.5 px-3 text-right">{{ item.quantity }}</td>
+                        <td class="py-3.5 px-3 text-right">₹{{ item.price }}</td>
+                        <td class="py-3.5 px-3 text-right font-black">₹{{ item.price * item.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="flex justify-end">
+            <div class="w-full sm:w-72 space-y-2 text-xs border-t border-gray-200 pt-4">
+                <div class="flex justify-between text-gray-600">
+                    <span class="uppercase font-bold tracking-wider">Subtotal</span>
+                    <span class="font-bold text-black">₹{{ subtotal }}</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span class="uppercase font-bold tracking-wider">Shipping</span>
+                    <span class="font-bold text-black">{% if shipping == 0 %}Free{% else %}₹{{ shipping }}{% endif %}</span>
+                </div>
+                <div class="flex justify-between text-base font-black border-t-2 border-black pt-3">
+                    <span class="uppercase">Grand Total</span>
+                    <span>₹{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="border-t border-gray-100 pt-4 text-[11px] text-gray-500 text-center">
+            Thank you for shopping with SQUARE & CO. — Premium 240 GSM Streetwear.
+        </div>
+
+    </div>
+</div>
+{% endblock %}

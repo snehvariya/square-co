@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-14">
+    <!-- Back Link -->
+    <div class="mb-8">
+        <a href="{{ url_for('shop') }}" class="text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition">
+            ← Back to Shop
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <!-- Product Images -->
+        <div class="space-y-4">
+            <div class="border border-gray-200 bg-gray-50 overflow-hidden aspect-square">
+                <img id="mainProductImg"
+                     src="{{ url_for('static', filename='uploads/' + images[0]) }}"
+                     alt="{{ product.name }}"
+                     data-fallback="{{ url_for('static', filename='images/default.jpg') }}"
+                     onerror="if(this.dataset.fallback) { this.src = this.dataset.fallback; this.removeAttribute('data-fallback'); }"
+                     class="w-full h-full object-cover">
+            </div>
+
+            {% if images|length > 1 %}
+            <div class="grid grid-cols-4 gap-3">
+                {% for img in images %}
+                <button type="button"
+                        data-img="{{ url_for('static', filename='uploads/' + img) }}"
+                        onclick="document.getElementById('mainProductImg').src = this.dataset.img"
+                        class="border border-gray-200 hover:border-black overflow-hidden aspect-square bg-gray-50 cursor-pointer">
+                    <img src="{{ url_for('static', filename='uploads/' + img) }}"
+                         alt="{{ product.name }}"
+                         class="w-full h-full object-cover">
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Details & Add to Cart -->
+        <div class="space-y-6">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-red-600 mb-2">SQUARE & CO. • 240 GSM Heavyweight</p>
+                <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tighter text-black">{{ product.name }}</h1>
+                <p class="text-2xl font-black mt-3 text-black">₹{{ product.price }}</p>
+                <p class="text-xs text-gray-500 uppercase tracking-widest mt-1">
+                    {% if product.stock > 0 %}
+                    In Stock ({{ product.stock }} Units Available)
+                    {% else %}
+                    <span class="text-red-600 font-bold">Out of Stock</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="border-t border-b border-gray-200 py-5">
+                <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{{ product.description }}</p>
+            </div>
+
+            <!-- Add to Cart Form -->
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="space-y-6">
+                
+                <!-- Size Selector + Size Chart Trigger -->
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="text-xs font-black uppercase tracking-widest">Select Size (Oversized Fit)</label>
+                        <button type="button"
+                                onclick="document.getElementById('sizeChartModal').classList.remove('hidden')"
+                                class="text-[11px] font-bold uppercase tracking-widest underline text-gray-700 hover:text-black cursor-pointer">
+                            <i class="fas fa-ruler-horizontal mr-1"></i> Size Chart
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-3">
+                        {% for sz in ['S', 'M', 'L', 'XL'] %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="size" value="{{ sz }}" {% if sz == 'L' %}checked{% endif %} class="peer sr-only">
+                            <div class="border border-gray-300 peer-checked:border-black peer-checked:bg-black peer-checked:text-white py-3 text-center text-xs font-black uppercase tracking-widest hover:border-black transition">
+                                {{ sz }}
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quantity -->
+                <div>
+                    <label for="quantity" class="block text-xs font-black uppercase tracking-widest mb-2">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock if product.stock > 0 else 1 }}"
+                           class="w-28 border border-gray-300 px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-black">
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit"
+                        {% if product.stock <= 0 %}disabled{% endif %}
+                        class="w-full bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 disabled:bg-gray-400 transition cursor-pointer">
+                    {% if product.stock > 0 %}Add to Cart{% else %}Sold Out{% endif %}
+                </button>
+            </form>
+
+            <!-- Highlights -->
+            <div class="pt-4 border-t border-gray-200 space-y-2 text-xs text-gray-600 uppercase tracking-wider">
+                <p><i class="fas fa-tshirt mr-2 text-black"></i> 100% Combed Cotton • 240 GSM Drop-Shoulder</p>
+                <p><i class="fas fa-shipping-fast mr-2 text-black"></i> Free Shipping on Orders Over ₹1999</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Oversized Size Chart Modal -->
+<div id="sizeChartModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-black max-w-lg w-full p-6 relative">
+        <div class="flex justify-between items-center border-b border-gray-200 pb-4 mb-4">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-red-600">SQUARE & CO. • 240 GSM</p>
+                <h3 class="text-xl font-black uppercase tracking-tight">Oversized Size Guide (Inches)</h3>
+            </div>
+            <button type="button"
+                    onclick="document.getElementById('sizeChartModal').classList.add('hidden')"
+                    class="text-black font-black text-lg hover:text-red-600 cursor-pointer">
+                ✕
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="border-b-2 border-black uppercase tracking-widest text-[10px] bg-gray-50">
+                        <th class="py-3 px-3">Size</th>
+                        <th class="py-3 px-3">Chest</th>
+                        <th class="py-3 px-3">Length</th>
+                        <th class="py-3 px-3">Shoulder</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 font-bold">
+                    <tr>
+                        <td class="py-3 px-3">S</td>
+                        <td class="py-3 px-3">42"</td>
+                        <td class="py-3 px-3">27.5"</td>
+                        <td class="py-3 px-3">20.5"</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3">M</td>
+                        <td class="py-3 px-3">44"</td>
+                        <td class="py-3 px-3">28.5"</td>
+                        <td class="py-3 px-3">21.5"</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3">L</td>
+                        <td class="py-3 px-3">46"</td>
+                        <td class="py-3 px-3">29.5"</td>
+                        <td class="py-3 px-3">22.5"</td>
+                    </tr>
+                    <tr>
+                        <td class="py-3 px-3">XL</td>
+                        <td class="py-3 px-3">48"</td>
+                        <td class="py-3 px-3">30.5"</td>
+                        <td class="py-3 px-3">23.5"</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-[11px] text-gray-500 mt-4 leading-relaxed">
+- Relaxed drop-shoulder fit. Agar aap standard regular fit chahte hain toh ek size chota lein.
+        </p>
+
+        <button type="button"
+                onclick="document.getElementById('sizeChartModal').classList.add('hidden')"
+                class="mt-5 w-full bg-black text-white py-3 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition cursor-pointer">
+            Got It
+        </button>
+    </div>
+</div>
+{% endblock %}

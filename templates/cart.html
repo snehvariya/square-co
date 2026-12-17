@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Your Cart | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-16">
+    <div class="border-b border-gray-200 pb-6 mb-10">
+        <p class="text-red-600 text-xs font-bold uppercase tracking-widest mb-2">Shopping Bag</p>
+        <h1 class="text-4xl font-black uppercase tracking-tighter">Your Cart</h1>
+    </div>
+
+    {% if items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- Cart Items List -->
+        <div class="lg:col-span-2 space-y-6">
+            {% for item in items %}
+            <div class="flex gap-6 border-b border-gray-100 pb-6 items-center">
+                {% set first_image = item.product.image_url.split(',')[0] if item.product.image_url else 'default.jpg' %}
+                <img src="{{ url_for('static', filename='uploads/' + first_image) }}" alt="{{ item.product.name }}" class="w-24 h-32 object-cover bg-gray-100">
+                
+                <div class="flex-grow">
+                    <h3 class="font-bold uppercase tracking-wide text-sm mb-1">{{ item.product.name }}</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider mb-3">Size: {{ item.size }}</p>
+                    
+                    <!-- Quantity Plus / Minus Controls -->
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="inline-flex items-center border border-gray-300">
+                            <a href="{{ url_for('update_cart', item_id=item.id, action='decrease') }}" 
+                               class="w-8 h-8 flex items-center justify-center text-sm font-bold text-black hover:bg-black hover:text-white transition">
+                                -
+                            </a>
+                            <span class="w-10 text-center text-xs font-bold text-black">
+                                {{ item.quantity }}
+                            </span>
+                            <a href="{{ url_for('update_cart', item_id=item.id, action='increase') }}" 
+                               class="w-8 h-8 flex items-center justify-center text-sm font-bold text-black hover:bg-black hover:text-white transition">
+                                +
+                            </a>
+                        </div>
+                        <p class="font-bold text-sm">₹{{ item.product.price * item.quantity }}</p>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('remove_from_cart', item_id=item.id) }}" class="text-xs text-gray-400 hover:text-red-600 font-bold uppercase tracking-widest transition">
+                    Remove
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-gray-50 border border-gray-200 p-6 h-fit">
+            <h2 class="text-sm font-black uppercase tracking-widest border-b border-gray-200 pb-3 mb-5">Order Summary</h2>
+            <div class="space-y-3 text-sm mb-6">
+                <div class="flex justify-between">
+                    <span class="text-gray-500 uppercase text-xs tracking-wider">Subtotal</span>
+                    <span class="font-bold">₹{{ total }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500 uppercase text-xs tracking-wider">Shipping</span>
+                    <span class="font-bold text-green-600 uppercase text-xs">{% if total >= 1999 %}Free{% else %}₹99{% endif %}</span>
+                </div>
+                <div class="flex justify-between border-t border-gray-200 pt-3 text-base font-black">
+                    <span class="uppercase">Total</span>
+                    <span>₹{{ total if total >= 1999 else total + 99 }}</span>
+                </div>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="block w-full text-center bg-black text-white py-4 text-xs font-black uppercase tracking-widest hover:bg-gray-800 transition">
+                Proceed to Checkout
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-20 bg-gray-50 border border-gray-200">
+        <p class="text-black font-bold uppercase tracking-widest text-sm mb-2">Your cart is empty</p>
+        <p class="text-gray-500 text-xs uppercase tracking-widest mb-8">Explore our 240 GSM heavyweight drops.</p>
+        <a href="{{ url_for('shop') }}" class="inline-block bg-black text-white px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 transition">
+            Shop Now
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

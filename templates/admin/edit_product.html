@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Edit Product | SQUARE & CO.{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <div class="mb-8">
+        <a href="{{ url_for('admin.dashboard') }}" class="text-xs font-bold text-gray-500 hover:text-black uppercase tracking-widest transition">
+            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    <h2 class="text-3xl font-black uppercase tracking-tighter mb-8">Edit Product</h2>
+    
+    <form method="POST" action="{{ url_for('admin.edit_product', id=product.id) }}" enctype="multipart/form-data" class="space-y-6 bg-white p-8 border border-gray-200 shadow-sm">
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Product Name</label>
+            <input type="text" name="name" value="{{ product.name }}" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Description</label>
+            <textarea name="description" required rows="4" class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">{{ product.description }}</textarea>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-6">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Price (₹)</label>
+                <input type="number" name="price" value="{{ product.price }}" step="1" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Stock Quantity</label>
+                <input type="number" name="stock" value="{{ product.stock }}" required class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition">
+            </div>
+        </div>
+        
+        <div>
+            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Update Images (Leave blank to keep current images)</label>
+            <input type="file" name="images" multiple accept="image/*" class="w-full px-4 py-3 text-black bg-gray-50 border border-gray-300 focus:outline-none focus:border-black transition cursor-pointer">
+        </div>
+        
+        <button type="submit" class="w-full bg-black text-white font-bold uppercase tracking-widest py-4 mt-4 hover:bg-gray-800 transition">
+            Update Product
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,199 @@
+/* =========================================================
+   SQUARE & CO. — COMPLETE WEBSITE STYLESHEET
+   ========================================================= */
+
+/* 1. GLOBAL RESET & THEME LOCK */
+:root {
+    color-scheme: light;
+    --sq-black: #000000;
+    --sq-dark: #09090b;
+    --sq-white: #ffffff;
+    --sq-gray-light: #f9fafb;
+    --sq-gray-border: #e5e7eb;
+    --sq-red: #dc2626;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--sq-white);
+    color: var(--sq-black);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+/* Text Selection */
+::selection {
+    background-color: var(--sq-black);
+    color: var(--sq-white);
+}
+
+/* 2. CUSTOM SCROLLBAR */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f4f4f5;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #18181b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--sq-red);
+}
+
+/* 3. FORMS, INPUTS & AUTOFILL FIXES (Dark Mode Safe) */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="search"],
+textarea,
+select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #000000 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9ca3af !important;
+}
+
+/* Chrome/Edge Autofill background color fix */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #000000 !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Number input arrows clean alignment */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+    cursor: pointer;
+}
+
+/* 4. NAVBAR & INLINE SEARCH */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+nav a {
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+#searchInput {
+    background-color: #f9fafb !important;
+}
+
+/* 5. LIQUID GLASS HERO SECTION */
+@keyframes liquidFloat1 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(60px, -40px) scale(1.15); }
+    66% { transform: translate(-40px, 35px) scale(0.95); }
+}
+
+@keyframes liquidFloat2 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    33% { transform: translate(-70px, 50px) scale(1.1); }
+    66% { transform: translate(50px, -30px) scale(0.9); }
+}
+
+@keyframes liquidFloat3 {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    50% { transform: translate(40px, 40px) scale(1.2); }
+}
+
+.blob-1 { animation: liquidFloat1 12s ease-in-out infinite; }
+.blob-2 { animation: liquidFloat2 15s ease-in-out infinite; }
+.blob-3 { animation: liquidFloat3 18s ease-in-out infinite; }
+
+/* 6. PRODUCT CARDS & IMAGES */
+img {
+    display: block;
+    max-width: 100%;
+}
+
+.group img {
+    will-change: transform;
+}
+
+/* 7. BUTTONS & INTERACTIVE STATES */
+button,
+a[class*="bg-black"],
+a[class*="border-black"] {
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* 8. CART, CHECKOUT & PROFILE CARDS */
+.order-card,
+.summary-box {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-card:hover {
+    border-color: #000000;
+}
+
+/* 9. FOOTER */
+footer a {
+    transition: color 0.2s ease, padding-left 0.2s ease;
+}
+
+footer a:hover {
+    padding-left: 4px;
+}
+
+/* 10. MOBILE RESPONSIVENESS TWEAKS */
+@media (max-width: 640px) {
+    nav {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+
+    h1 {
+        word-break: break-word;
+    }
+
+    #searchInput.w-48 {
+        width: 9rem !important;
+    }
+}

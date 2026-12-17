@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Shop | SQUARE{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16">
+    
+    <!-- Dynamic Heading for Search Results -->
+    <div class="text-center mb-16">
+        {% if search_query %}
+        <h2 class="text-3xl font-black uppercase tracking-tighter mb-4">Search Results for "{{ search_query }}"</h2>
+        <a href="{{ url_for('shop') }}" class="text-gray-500 text-xs font-bold tracking-widest uppercase hover:text-black border-b border-gray-300 pb-1 transition">Clear Search</a>
+        {% else %}
+        <h2 class="text-4xl font-black uppercase tracking-tighter mb-4">The Collection</h2>
+        <p class="text-gray-500 text-sm tracking-widest uppercase">Premium 240 GSM Heavyweight Tees</p>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+        {% for product in products %}
+        <div class="group cursor-pointer">
+            <!-- Clickable Product Image -->
+            <a href="{{ url_for('product_detail', id=product.id) }}" class="block bg-gray-100 aspect-[3/4] mb-4 overflow-hidden relative">
+                
+                {% set first_image = product.image_url.split(',')[0] if product.image_url else 'default.jpg' %}
+                <img src="{{ url_for('static', filename='uploads/' + first_image) }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                
+                <!-- View Details Overlay Button -->
+                <div class="absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition duration-300">
+                    <button class="w-full bg-black text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-gray-800 transition">
+                        View Details
+                    </button>
+                </div>
+            </a>
+            
+            <!-- Product Details -->
+            <div class="flex justify-between items-start mt-4">
+                <div class="pr-4">
+                    <a href="{{ url_for('product_detail', id=product.id) }}" class="hover:underline">
+                        <h3 class="font-bold text-black uppercase tracking-wide text-sm mb-1">{{ product.name }}</h3>
+                    </a>
+                    <p class="text-gray-500 text-xs">{{ product.description[:40] }}...</p>
+                </div>
+                <span class="font-medium text-black text-sm whitespace-nowrap">₹{{ product.price }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-full text-center py-20">
+            {% if search_query %}
+            <p class="text-gray-500 uppercase tracking-widest text-sm mb-4">No products found matching your search.</p>
+            <a href="{{ url_for('shop') }}" class="text-black font-bold text-xs uppercase tracking-widest border-b border-black pb-1 hover:text-gray-600 transition">View All Products</a>
+            {% else %}
+            <p class="text-gray-500 uppercase tracking-widest text-sm">New collection dropping soon.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
